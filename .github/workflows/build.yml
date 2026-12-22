@@ -16,24 +16,22 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Create Keystore File
+        run: echo "${{ secrets.SIGNING_KEY }}" | base64 -d > my-upload-key.jks
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build Release APK
-        run: ./gradlew assembleRelease
-
-      - name: Sign APK
-        uses: r0adkll/sign-android-release@v1
-        id: sign_app
-        with:
-          releaseDirectory: app/build/outputs/apk/release
-          signingKeyBase64: ${{ secrets.SIGNING_KEY }}
-          alias: my-key
-          keyStorePassword: password123
-          keyPassword: password123
+      - name: Build Signed Release APK
+        run: |
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file=${{ github.workspace }}/my-upload-key.jks \
+            -Pandroid.injected.signing.store.password=password123 \
+            -Pandroid.injected.signing.key.alias=my-key \
+            -Pandroid.injected.signing.key.password=password123
 
       - name: Upload Signed APK
         uses: actions/upload-artifact@v4
         with:
           name: Rastgele-Fishing-Imzali-APK
-          path: ${{ steps.sign_app.outputs.signedReleaseFile }}
+          path: app/build/outputs/apk/release/*.apk

@@ -1,0 +1,37 @@
+{
+  "entities": {
+    "CaughtFish": {
+      "title": "CaughtFish",
+      "description": "A fish catch automatically logged when scanned by the user with the AI camera or gallery.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner Firebase UID."
+        },
+        "speciesName": {
+          "type": "string",
+          "description": "Detected Turkish fish species name used to calculate distinct species count."
+        },
+        "thumbnailBase64": {
+          "type": "string",
+          "description": "Compact Base64-encoded JPEG thumbnail of the scanned caught fish."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of when the catch was logged (clients submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "speciesName", "thumbnailBase64", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/catches/{catchId}": {
+      "schema": {
+        "$ref": "#/entities/CaughtFish"
+      },
+      "description": "Per-user subcollection storing caught fish scan history."
+    }
+  }
+}

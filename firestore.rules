@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidCaughtFish(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.speciesName is string &&
+             data.speciesName.size() >= 1 &&
+             data.speciesName.size() <= 100 &&
+             data.thumbnailBase64 is string &&
+             data.thumbnailBase64.size() >= 1 &&
+             data.thumbnailBase64.size() <= 120000 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/catches/{catchId} {
+      allow get: if isOwner(userId) && isValidId(catchId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(catchId) &&
+                       incoming().keys().hasAll(['userId', 'speciesName', 'thumbnailBase64', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'speciesName', 'thumbnailBase64', 'createdAt']) &&
+                       isValidCaughtFish(incoming(), userId);
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(catchId);
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Rastgele Fishing",
+  "description": "Kamerayla tuttuğunuz balığı analiz eden; tür, boy, avlanma bölgesi ve takım önerileri sunan sade balıkçılık uygulaması.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -19,6 +19,7 @@ jobs:
       - name: Generate Clean Keystore
         run: |
           keytool -genkey -v -keystore my-upload-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias my-key -storepass password123 -keypass password123 -dname "CN=Utku, OU=Dev, O=App, L=Izmir, S=Izmir, C=TR"
+          keytool -list -v -keystore my-upload-key.jks -alias my-key -storepass password123 -keypass password123
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
